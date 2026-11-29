@@ -44,6 +44,10 @@
 (define (make-external-error)
   (make-condition &error))
 
+(define (external-error? obj)
+  (and (condition? obj)
+       (condition-has-type? obj &error)))
+
 (define-condition-type &irritants
   (make-irritants-condition irritants)
   irritants-condition?
@@ -55,3 +59,50 @@
 (define-condition-type &assertion &serious
   (make-assertion-violation)
   assertion-violation?)
+
+(define-condition-type &who
+  (make-who-condition who)
+  who-condition?
+  (who condition-who))
+
+(define (message-condition? obj)
+  (and (condition? obj)
+       (condition-has-type? obj &message)))
+
+(define (condition-message cond)
+  (condition-ref (extract-condition cond &message) 'message))
+
+(define (make-message-condition msg)
+  (make-condition &message 'message msg))
+
+(define (raiser meta-who cstr)
+  (lambda (who message . irritants)
+    (unless (or (symbol? who) (string? who) (procedure? who) (not who))
+      (raise (condition (make-assertion-violation)
+                        (make-who-condition meta-who)
+                        (make-message-condition
+                         "invalid who")
+                        (make-irritants-condition
+                         (cons who (cons message irritants))))))
+    (unless (string? message)
+      (raise (condition (make-assertion-violation)
+                        (make-who-condition meta-who)
+                        (make-message-condition
+                         "invalid message: not a string")
+                        (make-irritants-condition
+                         (cons who (cons message irritants))))))
+    (cond
+      ((not who)
+       (raise (condition (make-message-condition message)
+                         (make-irritants-condition irritants)
+                         (cstr))))
+      (else
+       (raise (condition (make-message-condition message)
+                         (make-who-condition who)
+                         (make-irritants-condition irritants)
+                         (cstr)))))))
+
+(define assertion-violation
+  (raiser 'assertion-violation make-assertion-violation))
+(define external-error
+  (raiser 'external-error make-external-error))

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 diff --git a/src/runtime/error.scm b/src/runtime/error.scm
-index 0ac5220ae..1f1e96f7d 100644
+index 0ac5220ae..69dfca528 100644
 --- a/src/runtime/error.scm
 +++ b/src/runtime/error.scm
 @@ -54,6 +54,54 @@ USA.
@@ -145,6 +145,15 @@ index 0ac5220ae..1f1e96f7d 100644
  
  (define (access-condition condition field-name)
    (guarantee-condition condition 'access-condition)
+@@ -688,7 +778,7 @@ USA.
+ ;;;; R7RS adapter
+ 
+ (define (with-exception-handler handler thunk)
+-  (bind-condition-handler (list condition-type:error)
++  (bind-condition-handler '()
+       (lambda (condition)
+ 	(let ((value
+ 	       (handler
 diff --git a/src/runtime/runtime.pkg b/src/runtime/runtime.pkg
 index 9cf05475d..b9501d86d 100644
 --- a/src/runtime/runtime.pkg

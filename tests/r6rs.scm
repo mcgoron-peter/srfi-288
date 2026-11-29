@@ -3,7 +3,10 @@
 ; SPDX-License-Identifier: MIT
 
 #!r6rs
-(import (except (rnrs) define-condition-type) (srfi :288) (srfi :64))
+(import (except (rnrs) define-condition-type
+                       assertion-violation
+                       error)
+        (srfi :288) (srfi :64))
 
 (test-begin "SRFI 288")
 
@@ -62,6 +65,59 @@
   (test-equal "accessor 2"
               2
               (foo-baz comp)))
+
+(define (raiser-tester name predicate raiser who msg irritants)
+  (test-assert
+   name
+   (guard (x (else (and (predicate x)
+                        (message-condition? x)
+                        (equal? (condition-message x) msg)
+                        (cond
+                          ((not who) (not (who-condition? x)))
+                          ((procedure? who)   ; No procedure equality
+                           (procedure? (condition-who x)))
+                          (else (and (who-condition? x)
+                                (equal? (condition-who x) who))))
+                        (and (irritants-condition? x)
+                             (equal? (condition-irritants x)
+                                     irritants)))))
+     (apply raiser who msg irritants)
+     #f)))
+
+(raiser-tester "assertion violation with who"
+               assertion-violation? assertion-violation
+               'test "asdf" '(1 2 3 4))
+(raiser-tester "external error with who"
+               external-error? external-error
+               'test "asdf" '(1 2 3 4))
+
+(raiser-tester "assertion violation without who,"
+               assertion-violation? assertion-violation
+               #f "asdf" '(1 2 3 4))
+(raiser-tester "external error without who,"
+               external-error? external-error
+               #f "asdf" '(1 2 3 4))
+
+(raiser-tester "assertion violation with string who,"
+               assertion-violation? assertion-violation
+               "string" "asdf" '(1 2 3 4))
+(raiser-tester "external error with string who,"
+               external-error? external-error
+               "string" "asdf" '(1 2 3 4))
+
+(raiser-tester "assertion violation with procedure who,"
+               assertion-violation? assertion-violation
+               car "asdf" '(1 2 3 4))
+(raiser-tester "external error with procedure who,"
+               external-error? external-error
+               car "asdf" '(1 2 3 4))
+
+(raiser-tester "assertion violation with string who, no irritants"
+               assertion-violation? assertion-violation
+               "string" "asdf" '())
+(raiser-tester "external error with string who, no irritants"
+               external-error? external-error
+               "string" "asdf" '())
 
 (test-end "base")
 

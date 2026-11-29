@@ -2,6 +2,6 @@
 ;
 ; SPDX-License-Identifier: MIT
 
-(library (srfi :NNN make-condition-type)
+(library (srfi :288 make-condition-type)
   (export make-condition-type)
-  (import (srfi :NNN)))
+  (import (srfi :288)))
