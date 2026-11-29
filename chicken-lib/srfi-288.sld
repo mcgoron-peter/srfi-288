@@ -10,11 +10,13 @@
           file-error? read-error?
           make-warning warning?
           message-condition? make-message-condition condition-message
-          make-irritants-condition simple-irritants-condition?
+          make-irritants-condition irritants-condition?
           condition-irritants
           make-serious-condition serious-condition?
           make-external-error external-error?
-          make-assertion-violation assertion-violation?)
+          make-assertion-violation assertion-violation?
+          make-who-condition who-condition? condition-who
+          assertion-violation external-error)
   (begin
 
 (define condition make-composite-condition)
@@ -174,4 +176,64 @@
           (bounds? obj)
           (match? obj)
           (syntax? obj)))))
+
+(define-condition-type &simple-who
+  (make-who-condition who)
+  simple-who-condition?
+  (who simple-condition-who))
+
+(define (who-condition? x)
+  (if (exn? x)
+      (let ((v ((condition-property-accessor 'exn 'location #f) x)))
+        (or (string? v) (symbol? v)))
+      (simple-who-condition? x)))
+
+(define (condition-who x)
+  (cond
+    ((exn? x) ((condition-property-accessor 'exn 'location) x))
+    ((simple-who-condition?) (simple-condition-who x))
+    (else (raise (condition (make-property-condition
+                             'exn
+                             'location 'condition-who
+                             'message "not a who condition"
+                             'arguments (list x))
+                            (make-assertion-violation))))))
+
+(define (raiser meta-who cstr)
+  (lambda (who message . irritants)
+    (unless (or (symbol? who) (string? who) (not who))
+      (raise (condition (make-assertion-violation)
+                        (make-property-condition
+                         'exn
+                         'location meta-who
+                         'message "invalid who: not a string or symbol"
+                         'arguments (cons who (cons message irritants))
+                         ))))
+    (unless (string? message)
+      (raise (condition (make-assertion-violation)
+                        (make-property-condition
+                         'exn
+                         'location meta-who
+                         'message "invalid message: not a string"
+                         'arguments (cons who (cons message irritants))
+                         ))))
+    (cond
+      ((not who)
+       (raise (condition (cstr)
+                         (make-property-condition
+                          'exn
+                          'message message
+                          'arguments irritants))))
+      (else
+       (raise (condition (cstr)
+                         (make-property-condition
+                          'exn
+                          'location who
+                          'message message
+                          'arguments irritants)))))))
+
+(define assertion-violation
+  (raiser 'assertion-violation make-assertion-violation))
+(define external-error
+  (raiser 'external-error make-external-error))
 ))
