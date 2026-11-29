@@ -2,6 +2,6 @@
 ;
 ; SPDX-License-Identifier: MIT
 
-(library (srfi :NNN)
+(library (srfi :288)
   (export simple-conditions)
-  (import (srfi :NNN)))
+  (import (srfi :288)))

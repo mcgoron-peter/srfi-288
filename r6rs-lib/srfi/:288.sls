@@ -2,7 +2,7 @@
 ;
 ; SPDX-License-Identifier: MIT
 
-(library (srfi :NNN)
+(library (srfi :288)
   (export make-condition-type
           (rename (define-condition-type* define-condition-type))
           condition
@@ -14,7 +14,10 @@
           (rename (make-error make-external-error))
           (rename (error? external-error?))
           serious-condition? make-serious-condition
-          make-assertion-violation assertion-violation?)
+          make-assertion-violation assertion-violation?
+          make-who-condition who-condition? condition-who
+          assertion-violation
+          (rename (error external-error)))
   (import (rnrs))
   (define (make-condition-type name fields)
      (let ((fields
