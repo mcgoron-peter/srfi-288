@@ -235,7 +235,7 @@ SPDX-License-Identifier: MIT
 <p>
   The <span class="report-name">R<sup>6</sup>RS</span> introduced
   a system of condition types where conditions were record types:
-  condition types were inspectable could be subtyped. The record system
+  condition types were inspectable and could be subtyped. The record system
   of the <span class="report-name">R<sup>6</sup>RS</span> has been
   criticized elsewhere [Clinger <a href="#clinger2007">2007</a>, <a
   href="#clinger2009">2009</a>], and those arguments are not particularly
@@ -396,6 +396,13 @@ SPDX-License-Identifier: MIT
 </p>
 
 <h2 id="specification"><a href="#specification"></a> Specification</h2>
+
+<p>
+  All boxed paragraphs described with “Note:” or “Rationale:” are not
+  normative, and words like “should” are not interpreted as RFC 2119
+  requirement words.
+</p>
+
 <h3 id="required-features"><a href="#required-features"></a> Required and optional features</h3>
 
 <p>
@@ -749,13 +756,13 @@ error objects are compound conditions
 </p>
 
 <p>
-  Objects of this contrition type are also
+  Objects of this condition type are also
   <a href="#make-serious">serious</a> conditions.
 </p>
 
 <div class="boxed">
 <p><span class="boxed-tag">Note</span>:
-  A Scheme program should<sup>*</sup> never depend on assertion violations
+  A Scheme program should never depend on assertion violations
   being raised.  Locations where assertion violations occur are generally
   those locations where the behavior “is an error” in the <span
   class="report-name" >R<sup>7</sup>RS</span>. They are places where
@@ -766,9 +773,6 @@ error objects are compound conditions
   In many Scheme systems, the “error” condition or exception type really
   corresponds to an assertion violation.
 </p>
-
-<p>*: Used in the sense of the authors opinion, not an RFC 2119 requirement
-       word.</p>
 </div>
 
 <h3 id="extensions"><a href="#extensions"></a> Extensions to the <span class="report-name">R<sup>7</sup>RS</span></h3>
