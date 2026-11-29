@@ -241,10 +241,10 @@
 
 (define (raiser meta-who cstr)
   (lambda (who message . irritants)
-    (unless (or (symbol? who) (string? who) (not who))
+    (unless (or (symbol? who) (string? who) (procedure? who) (not who))
       (raise (condition (make-assertion-violation)
                         (make-simple-error
-                         "invalid who: not a string or symbol"
+                         "invalid who"
                          (cons who (cons message irritants)))
                         (make-who-condition meta-who))))
     (unless (string? message)

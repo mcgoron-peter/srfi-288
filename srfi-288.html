@@ -785,7 +785,8 @@ error objects are compound conditions
 </div>
 
 <p>
-  It is an error if the argument <var>who</var> is not a symbol or a string.
+  It is an error if the argument <var>who</var> is not a symbol, a string,
+  or a procedure.
 </p>
 
 <p>
@@ -814,8 +815,8 @@ error objects are compound conditions
 </div>
 
 <p>
-  It is an error if <var>who</var> is not a string, symbol, or
-  <code>#f</code>.
+  It is an error if <var>who</var> is not a string, symbol, a
+  procedure object, or <code>#f</code>.
 </p>
 
 <p>
@@ -848,6 +849,14 @@ error objects are compound conditions
   and <var>who</var> is returned by
   <a href="#condition-who"><code>condition-who</code></a>.
 </p>
+
+<div class="boxed">
+<p><span class="boxed-tag">Note</span>:
+  The corresponding procedures in the <span
+  class="report-name">R<sup>6</sup>RS</span> do not allow for “who”
+  to contain a procedure object.
+</p>
+</div>
 
 <h3 id="extensions"><a href="#extensions"></a> Extensions to the <span class="report-name">R<sup>7</sup>RS</span></h3>
 

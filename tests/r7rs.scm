@@ -135,6 +135,20 @@
                external-error? external-error
                "string" "asdf" '(1 2 3 4))
 
+(raiser-tester "assertion violation with procedure who,"
+               assertion-violation? assertion-violation
+               car "asdf" '(1 2 3 4))
+(raiser-tester "external error with procedure who,"
+               external-error? external-error
+               car "asdf" '(1 2 3 4))
+
+(raiser-tester "assertion violation with procedure who,"
+               assertion-violation? assertion-violation
+               car "asdf" '(1 2 3 4))
+(raiser-tester "external error with procedure who,"
+               external-error? external-error
+               car "asdf" '(1 2 3 4))
+
 (raiser-tester "assertion violation with string who, no irritants"
                assertion-violation? assertion-violation
                "string" "asdf" '())

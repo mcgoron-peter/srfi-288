@@ -201,12 +201,12 @@
 
 (define (raiser meta-who cstr)
   (lambda (who message . irritants)
-    (unless (or (symbol? who) (string? who) (not who))
+    (unless (or (symbol? who) (string? who) (procedure? who) (not who))
       (raise (condition (make-assertion-violation)
                         (make-property-condition
                          'exn
                          'location meta-who
-                         'message "invalid who: not a string or symbol"
+                         'message "invalid who"
                          'arguments (cons who (cons message irritants))
                          ))))
     (unless (string? message)
