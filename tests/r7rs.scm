@@ -108,9 +108,9 @@
                             (and (who-condition? x)
                                  (equal? (condition-who x) who))
                             (not (who-condition? x)))
-                        (and (irritants-condition? x)
-                             (equal? (condition-irritants x)
-                                     irritants)))))
+                        (irritants-condition? x)
+                        (equal? (condition-irritants x)
+                                irritants))))
      (apply raiser who msg irritants)
      #f)))
 

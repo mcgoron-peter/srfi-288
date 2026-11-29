@@ -445,7 +445,7 @@ SPDX-License-Identifier: MIT
 <p>
   The ⟨constructor⟩ is bound to a procedure
   of as many arguments as there are ⟨field⟩s and returns a condition of
-  the specified type.
+  the specified type. The returned condition is immutable.
 </p>
 
 <p>
@@ -473,6 +473,13 @@ SPDX-License-Identifier: MIT
 <p>
   Returns <code>#t</code> if <var>obj</var> is a simple or compound
   condition, and <code>#f</code> otherwise.
+</p>
+
+<p>
+  What objects are condition types is implementation defined. A condition
+  object may be mutable or immutable. All constructors defined in this SRFI
+  that are not in the <span class="report-name">R<sup>7</sup>RS</span> are
+  immutable.
 </p>
 
 <div class="feature">
@@ -571,21 +578,10 @@ SPDX-License-Identifier: MIT
 </p>
 
 <p>
-  The implementation may <dfn>coalesce</dfn> condition types when creating a compound
-  condition: if two simple condition
-  objects are <code>eqv?</code> or are both simple immutable condition
-  objects of the same type that have fields that are <code>eqv?</code> and
-  are not separated by condition objects that share the same accessors,
-  then those two condition objects may be combined into one condition
-  object.
-</p>
-
-<p>
-  For example, consider simple condition objects <var>c<sub>1</sub></var>
-  and <var>c<sub>2</sub></var> that both have no fields and are of the same
-  type. Then these condition objects are immutable, and can be coalesced
-  into one condition type inside of the compound condition, regardless of
-  where they are.
+  The implementation may <dfn>coalesce</dfn> condition types when
+  creating a compound condition: if two simple condition objects are of the
+  same type and have no fields, then an implementation may only store one
+  of those simple condition objects in the compound condition.
 </p>
 
 
@@ -774,6 +770,84 @@ error objects are compound conditions
   corresponds to an assertion violation.
 </p>
 </div>
+
+<div class="feature">
+<span class="category">(srfi 288 base)</span><br>
+<span class="category">procedure</span>
+<code class="signature">(<a id="make-who-condition" href="#make-who-condition"
+                        >make-who-condition</a> <var>who</var>)</code><br>
+<span class="category">procedure</span>
+<code class="signature">(<a id="condition-who" href="#condition-who"
+                        >condition-who</a> <var>this-condition</var>)</code><br>
+<span class="category">procedure</span>
+<code class="signature">(<a id="who-conditionp" href="#who-conditionp"
+                        >who-condition?</a> <var>obj</var>)</code><br>
+</div>
+
+<p>
+  It is an error if the argument <var>who</var> is not a symbol or a string.
+</p>
+
+<p>
+  Contains information identifying the entity reporting the exception.
+  Generally, this is the name of a user-facing procedure.
+</p>
+
+<h3 id="raising-conditions"><a href="#raising-conditions"></a>
+    Raising conditions</h3>
+<div class="feature">
+<span class="category">(srfi 288 base)</span><br>
+<span class="category">procedure</span>
+<code class="signature">(<a id="assertion-violation" href="#assertion-violation"
+                         >assertion-violation</a>
+                         <var>who</var>
+                         <var>message</var>
+                         <var>irritants</var>
+                         …)</code><br>
+<span class="category">procedure</span>
+<code class="signature">(<a id="external-error" href="#external-error"
+                         >external-error</a>
+                         <var>who</var>
+                         <var>message</var>
+                         <var>irritants</var>
+                         …)</code>
+</div>
+
+<p>
+  It is an error if <var>who</var> is not a string, symbol, or
+  <code>#f</code>.
+</p>
+
+<p>
+  These procedures raise an exception whose object is a condition.
+  The <code>assertion-violation</code> procedure raises a procedure
+  that satisfies
+  <a href="#assertionp"><code>assertion-violation?</code></a>,
+  while the <code>external-error</code> procedure raises a procedure
+  that satisfies
+  <a href="#external-errorp"><code>external-error?</code></a>.
+</p>
+
+<p>
+  The raised object is
+  <a href="#message-conditionp"><code>message-condition?</code></a>
+  and <var>message</var> is returned by
+  <a href="#condition-message"><code>condition-message</code></a>.
+</p>
+
+<p>
+  The raised object is
+  <a href="#irritants-conditionp"><code>irritants-condition?</code></a>
+  and a list consisting of <var>irritants</var> is returned by
+  <a href="#condition-irritants"><code>condition-irritants</code></a>.
+</p>
+
+<p>
+  If <var>who</var> is not <code>#f</code>, then the procedures are
+  also <a href="#who-conditionp"><code>who-condition?</code></a>
+  and <var>who</var> is returned by
+  <a href="#condition-who"><code>condition-who</code></a>.
+</p>
 
 <h3 id="extensions"><a href="#extensions"></a> Extensions to the <span class="report-name">R<sup>7</sup>RS</span></h3>
 
