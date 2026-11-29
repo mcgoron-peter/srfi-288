@@ -143,3 +143,40 @@
 (define (assertion-violation? obj)
   (and (simple-assertion-violation? obj)
        (serious-condition? obj)))
+
+(define-condition-type &who
+  (make-who-condition who)
+  who-condition?
+  (who condition-who))
+
+(define (raiser meta-who cstr)
+  (lambda (who message . irritants)
+    (unless (or (symbol? who) (string? who) (not who))
+      (raise (condition (make-assertion-violation)
+                        (make-who-condition meta-who)
+                        (make-message-condition
+                         "invalid who: not a string or symbol")
+                        (make-irritants-condition
+                         (cons who (cons message irritants))))))
+    (unless (string? message)
+      (raise (condition (make-assertion-violation)
+                        (make-who-condition meta-who)
+                        (make-message-condition
+                         "invalid message: not a string")
+                        (make-irritants-condition
+                         (cons who (cons message irritants))))))
+    (cond
+      ((not who)
+       (raise (condition (cstr)
+                         (make-message-condition message)
+                         (make-irritants-condition irritants))))
+      (else
+       (raise (condition (cstr)
+                         (make-message-condition message)
+                         (make-who-condition who)
+                         (make-irritants-condition irritants)))))))
+
+(define assertion-violation
+  (raiser 'assertion-violation make-assertion-violation))
+(define external-error
+  (raiser 'external-error make-external-error))

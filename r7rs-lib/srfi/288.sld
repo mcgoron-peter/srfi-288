@@ -17,9 +17,10 @@
           file-error? read-error?
           make-warning warning?
           message-condition? make-message-condition condition-message
-          make-irritants-condition simple-irritants-condition?
-          condition-irritants
+          make-irritants-condition irritants-condition? condition-irritants
           make-serious-condition serious-condition?
           make-external-error external-error?
-          make-assertion-violation assertion-violation?)
+          make-assertion-violation assertion-violation?
+          make-who-condition who-condition? condition-who
+          assertion-violation external-error)
   (include "288.scm"))
