@@ -34,7 +34,9 @@
           make-external-error external-error?
           make-assertion-violation assertion-violation?
           error-object? error-object-message error-object-irritants
-          file-error? read-error?)
+          file-error? read-error?
+          make-who-condition who-condition? condition-who
+          assertion-violation external-error)
   (begin
     (define (simple-condition-constructor type)
       (let ((constructor (condition-constructor type)))
@@ -140,6 +142,9 @@
     (define simple-condition?
        (condition-predicate condition-type:simple-condition))
 
+    (define make-simple-error
+      (simple-condition-constructor condition-type:simple-error))
+
     (define-condition-type &message
       (make-message-condition message)
       %message-condition?
@@ -163,7 +168,7 @@
                                        'message)))
         (lambda (obj)
           (cond
-            ((message-condition? obj)
+            ((%message-condition? obj)
              (%condition-message obj))
             ((simple-error? obj)
              (simple-error-message obj))
@@ -194,7 +199,7 @@
                                          'irritants)))
         (lambda (obj)
           (cond
-            ((irritants-condition? obj)
+            ((%irritants-condition? obj)
              (%condition-irritants obj))
             ((simple-error? obj)
              (simple-error-irritants obj))
@@ -228,6 +233,37 @@
               (file-error? obj)
               (port-error? obj)
               (not-loading? obj)))))
+
+(define-condition-type &who
+  (make-who-condition who)
+  who-condition?
+  (who condition-who))
+
+(define (raiser meta-who cstr)
+  (lambda (who message . irritants)
+    (unless (or (symbol? who) (string? who) (not who))
+      (raise (condition (make-assertion-violation)
+                        (make-simple-error
+                         "invalid who: not a string or symbol"
+                         (cons who (cons message irritants)))
+                        (make-who-condition meta-who))))
+    (unless (string? message)
+      (raise (condition (make-assertion-violation)
+                        (make-who-condition meta-who)
+                        (make-simple-error
+                         "invalid message: not a string"
+                         (cons who (cons message irritants))))))
+    (if (not who)
+        (raise (condition (cstr)
+                          (make-simple-error message irritants)))
+        (raise (condition (cstr)
+                          (make-who-condition who)
+                          (make-simple-error message irritants))))))
+
+(define assertion-violation
+  (raiser 'assertion-violation make-assertion-violation))
+(define external-error
+  (raiser 'external-error make-external-error))
   )
 )
 
@@ -239,7 +275,9 @@
           make-irritants-condition condition-irritants irritants-condition?
           make-serious-condition serious-condition?
           make-external-error external-error?
-          make-assertion-violation assertion-violation?))
+          make-assertion-violation assertion-violation?
+          make-who-condition who-condition? condition-who
+          assertion-violation external-error))
 
 (define-library (srfi 288 r7rs)
   (import (srfi 288))

@@ -4,7 +4,7 @@
 
 (load "../mit-scheme-lib/srfi-288.sld")
 (load "tests.mit-scheme.scm")
-,(import (srfi |288|))
+,(import (srfi 288))
 (load "r7rs.scm")
 
 ,(import (scheme process-context))
