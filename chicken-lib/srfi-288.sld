@@ -4,8 +4,8 @@
 
 (define-library (srfi 288)
   (import (scheme base) (chicken base) (except (chicken condition) condition))
-  (export define-condition-type condition?
-          condition
+  (export define-condition-type condition? condition
+          make-condition-type
           error-object? error-object-message error-object-irritants
           file-error? read-error?
           make-warning warning?
