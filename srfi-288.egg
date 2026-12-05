@@ -1,0 +1,19 @@
+((author "Peter McGoron")
+ (version "0.2.0")
+ (synopsis "Portable compound conditions")
+ (category data)
+ (license "MIT")
+ (test-dependencies srfi-64)
+ (components
+  (extension srfi-288
+    (source "chicken-lib/srfi-288.sld")
+    (csc-options "-O3"))
+  (extension srfi.288.base
+    (source "chicken-lib/base.sld")
+    (component-dependencies srfi-288))
+  (extension srfi.288.make-condition-type
+    (source "chicken-lib/make-condition-type.sld")
+    (component-dependencies srfi-288))
+  (extension srfi.288.r7rs
+    (source "chicken-lib/r7rs.sld")
+    (component-dependencies srfi-288))))
