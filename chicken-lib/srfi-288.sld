@@ -184,8 +184,7 @@
 
 (define (who-condition? x)
   (if (exn? x)
-      (let ((v ((condition-property-accessor 'exn 'location #f) x)))
-        (or (string? v) (symbol? v)))
+      ((condition-property-accessor 'exn 'location #f) x)
       (simple-who-condition? x)))
 
 (define (condition-who x)
